@@ -67,6 +67,7 @@ cdirectory_test_system_string_SOURCES = \
 	cdirectory_test_libcdirectory.h \
 	cdirectory_test_libcerror.h \
 	cdirectory_test_macros.h \
+	cdirectory_test_memory.c cdirectory_test_memory.h \
 	cdirectory_test_system_string.c \
 	cdirectory_test_unused.h
 

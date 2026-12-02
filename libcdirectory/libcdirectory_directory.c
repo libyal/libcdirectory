@@ -26,18 +26,6 @@
 #include <types.h>
 #include <wide_string.h>
 
-#if defined( HAVE_ERRNO_H ) || defined( WINAPI )
-#include <errno.h>
-#endif
-
-#if !defined( WINAPI )
-#include <stddef.h>
-#endif
-
-#if defined( HAVE_SYS_STAT_H )
-#include <sys/stat.h>
-#endif
-
 #if defined( WINAPI ) && !defined( __CYGWIN__ )
 #include <direct.h>
 #endif
@@ -46,8 +34,20 @@
 #include <dirent.h>
 #endif
 
+#if defined( HAVE_ERRNO_H ) || defined( WINAPI )
+#include <errno.h>
+#endif
+
 #if defined( HAVE_FCNTL_H )
 #include <fcntl.h>
+#endif
+
+#if !defined( WINAPI )
+#include <stddef.h>
+#endif
+
+#if defined( HAVE_SYS_STAT_H )
+#include <sys/stat.h>
 #endif
 
 #if defined( HAVE_UNISTD_H )
@@ -96,7 +96,7 @@ int libcdirectory_directory_initialize(
 		return( -1 );
 	}
 	internal_directory = memory_allocate_structure(
-		              libcdirectory_internal_directory_t );
+	                      libcdirectory_internal_directory_t );
 
 	if( internal_directory == NULL )
 	{
@@ -121,7 +121,10 @@ int libcdirectory_directory_initialize(
 		 "%s: unable to clear directory.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_directory );
+
+		return( -1 );
 	}
 #if defined( WINAPI )
 	internal_directory->handle = INVALID_HANDLE_VALUE;
@@ -440,7 +443,8 @@ on_error:
 
 #elif defined( WINAPI )
 
-/* TODO */
+/* TODO
+ */
 #error WINAPI open directory for Windows earlier than NT4 not implemented
 
 #elif defined( HAVE_OPENDIR )
@@ -607,7 +611,7 @@ on_error:
 
 #else
 #error Missing open directory function
-#endif
+#endif /* defined( WINAPI ) && ( WINVER >= 0x0400 ) */
 
 #if defined( HAVE_WIDE_CHARACTER_TYPE )
 
@@ -847,7 +851,8 @@ on_error:
 
 #elif defined( WINAPI )
 
-/* TODO */
+/* TODO
+ */
 #error WINAPI open directory for Windows earlier than NT4 not implemented
 
 #elif defined( HAVE_OPENDIR )
@@ -862,8 +867,8 @@ int libcdirectory_directory_open_wide(
      libcerror_error_t **error )
 {
 	libcdirectory_internal_directory_t *internal_directory = NULL;
-	static char *function                                  = "libcdirectory_directory_open_wide";
 	char *system_directory_name                            = NULL;
+	static char *function                                  = "libcdirectory_directory_open_wide";
 	size_t directory_name_length                           = 0;
 	size_t system_directory_name_size                      = 0;
 
@@ -1007,7 +1012,7 @@ on_error:
 
 #else
 #error Missing wide open directory function
-#endif
+#endif /* defined( WINAPI ) && ( WINVER >= 0x0400 ) */
 
 #endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
 
@@ -1023,8 +1028,8 @@ int libcdirectory_directory_close(
 {
 	libcdirectory_internal_directory_t *internal_directory = NULL;
 	static char *function                                  = "libcdirectory_directory_close";
-	int result                                             = 0;
 	DWORD error_code                                       = 0;
+	int result                                             = 0;
 
 	if( directory == NULL )
 	{
@@ -1079,7 +1084,8 @@ int libcdirectory_directory_close(
 
 #elif defined( WINAPI )
 
-/* TODO */
+/* TODO
+ */
 #error WINAPI close directory for Windows earlier than NT4 not implemented
 
 #elif defined( HAVE_CLOSEDIR )
@@ -1141,7 +1147,7 @@ int libcdirectory_directory_close(
 
 #else
 #error Missing close directory function
-#endif
+#endif /* defined( WINAPI ) && ( WINVER >= 0x0400 ) */
 
 #if defined( WINAPI ) && ( WINVER >= 0x0400 )
 
@@ -1213,7 +1219,7 @@ int libcdirectory_directory_read_entry(
 			return( -1 );
 		}
 		if( libcdirectory_directory_entry_free(
-		     (libcdirectory_directory_t **) &( internal_directory->first_entry ),
+		     &( internal_directory->first_entry ),
 		     error ) != 1 )
 		{
 			libcerror_error_set(
@@ -1276,7 +1282,8 @@ int libcdirectory_directory_read_entry(
 
 #elif defined( WINAPI )
 
-/* TODO */
+/* TODO
+ */
 #error WINAPI read directory entry for Windows earlier than NT4 not implemented
 
 #elif defined( HAVE_READDIR ) || defined( HAVE_READDIR_R )
@@ -1294,10 +1301,9 @@ int libcdirectory_directory_read_entry(
 	libcdirectory_internal_directory_entry_t *internal_directory_entry = NULL;
 	struct dirent *result_directory_entry                              = NULL;
 	static char *function                                              = "libcdirectory_directory_read_entry";
-	int result                                                         = 0;
-
 	size_t directory_entry_name_length                                 = 0;
 	size_t directory_entry_record_size                                 = 0;
+	int result                                                         = 0;
 
 #if !defined( LIBCDIRECTORY_HAVE_DIRENT_D_TYPE )
 	struct stat file_statistics;
@@ -1385,7 +1391,7 @@ int libcdirectory_directory_read_entry(
 	                          internal_directory->stream );
 
 	if( ( result_directory_entry == NULL )
-	  && ( errno != 0 ) )
+	 && ( errno != 0 ) )
 	{
 		result = -1;
 	}
@@ -1605,7 +1611,7 @@ on_error:
 
 #else
 #error Missing read directory entry function
-#endif
+#endif /* defined( WINAPI ) && ( WINVER >= 0x0400 ) */
 
 /* Determines if a directory has a specific entry
  * Returns 1 if the directory has the corresponding entry, 0 if not or -1 on error
@@ -1665,8 +1671,8 @@ int libcdirectory_directory_has_entry(
 	{
 		libcerror_error_set(
 		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
 		 "%s: invalid entry name length value exceeds maximum.",
 		 function );
 
@@ -1682,8 +1688,8 @@ int libcdirectory_directory_has_entry(
 	{
 		libcerror_error_set(
 		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
 		 "%s: unsupported entry type.",
 		 function );
 
@@ -1693,8 +1699,8 @@ int libcdirectory_directory_has_entry(
 	{
 		libcerror_error_set(
 		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
 		 "%s: unsupported compare flags.",
 		 function );
 
@@ -1718,9 +1724,9 @@ int libcdirectory_directory_has_entry(
 	do
 	{
 		result = libcdirectory_directory_read_entry(
-			  directory,
-			  search_directory_entry,
-			  error );
+		          directory,
+		          search_directory_entry,
+		          error );
 
 		if( result == -1 )
 		{
@@ -1775,9 +1781,9 @@ int libcdirectory_directory_has_entry(
 				/* If there is an exact match we're done searching
 				 */
 				match = narrow_string_compare(
-					 search_directory_entry_name,
-					 entry_name,
-					 entry_name_length );
+				         search_directory_entry_name,
+				         entry_name,
+				         entry_name_length );
 
 				if( match == 0 )
 				{
@@ -1805,9 +1811,9 @@ int libcdirectory_directory_has_entry(
 				 && ( entry_found == 0 ) )
 				{
 					match = narrow_string_compare_no_case(
-						 search_directory_entry_name,
-						 entry_name,
-						 entry_name_length );
+					         search_directory_entry_name,
+					         entry_name,
+					         entry_name_length );
 
 					if( match == 0 )
 					{
@@ -1918,8 +1924,8 @@ int libcdirectory_directory_has_entry_wide(
 	{
 		libcerror_error_set(
 		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
 		 "%s: invalid entry name length value exceeds maximum.",
 		 function );
 
@@ -1935,8 +1941,8 @@ int libcdirectory_directory_has_entry_wide(
 	{
 		libcerror_error_set(
 		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
 		 "%s: unsupported entry type.",
 		 function );
 
@@ -1946,8 +1952,8 @@ int libcdirectory_directory_has_entry_wide(
 	{
 		libcerror_error_set(
 		 error,
-		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
 		 "%s: unsupported compare flags.",
 		 function );
 
@@ -1971,9 +1977,9 @@ int libcdirectory_directory_has_entry_wide(
 	do
 	{
 		result = libcdirectory_directory_read_entry(
-			  directory,
-			  search_directory_entry,
-			  error );
+		          directory,
+		          search_directory_entry,
+		          error );
 
 		if( result == -1 )
 		{
@@ -2028,9 +2034,9 @@ int libcdirectory_directory_has_entry_wide(
 				/* If there is an exact match we're done searching
 				 */
 				match = wide_string_compare(
-					 search_directory_entry_name,
-					 entry_name,
-					 entry_name_length );
+				         search_directory_entry_name,
+				         entry_name,
+				         entry_name_length );
 
 				if( match == 0 )
 				{
@@ -2058,9 +2064,9 @@ int libcdirectory_directory_has_entry_wide(
 				 && ( entry_found == 0 ) )
 				{
 					match = wide_string_compare_no_case(
-						 search_directory_entry_name,
-						 entry_name,
-						 entry_name_length );
+					         search_directory_entry_name,
+					         entry_name,
+					         entry_name_length );
 
 					if( match == 0 )
 					{

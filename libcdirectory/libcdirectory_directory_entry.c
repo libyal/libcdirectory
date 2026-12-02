@@ -25,20 +25,20 @@
 #include <types.h>
 #include <wide_string.h>
 
-#if defined( HAVE_ERRNO_H ) || defined( WINAPI )
-#include <errno.h>
-#endif
-
-#if defined( HAVE_SYS_STAT_H )
-#include <sys/stat.h>
-#endif
-
 #if defined( WINAPI ) && !defined( __CYGWIN__ )
 #include <direct.h>
 #endif
 
 #if defined( HAVE_DIRENT_H )
 #include <dirent.h>
+#endif
+
+#if defined( HAVE_ERRNO_H ) || defined( WINAPI )
+#include <errno.h>
+#endif
+
+#if defined( HAVE_SYS_STAT_H )
+#include <sys/stat.h>
 #endif
 
 #if defined( HAVE_UNISTD_H )
@@ -85,7 +85,7 @@ int libcdirectory_directory_entry_initialize(
 		return( -1 );
 	}
 	internal_directory_entry = memory_allocate_structure(
-			            libcdirectory_internal_directory_entry_t );
+	                            libcdirectory_internal_directory_entry_t );
 
 	if( internal_directory_entry == NULL )
 	{
@@ -110,7 +110,10 @@ int libcdirectory_directory_entry_initialize(
 		 "%s: unable to clear directory entry.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_directory_entry );
+
+		return( -1 );
 	}
 	*directory_entry = (libcdirectory_directory_entry_t *) internal_directory_entry;
 
@@ -405,7 +408,8 @@ int libcdirectory_directory_entry_get_type(
 
 #elif defined( WINAPI )
 
-/* TODO */
+/* TODO
+ */
 #error WINAPI directory entry structure for Windows earlier than NT4 not implemented
 
 #elif defined( HAVE_DIRENT_H )
@@ -546,7 +550,7 @@ int libcdirectory_directory_entry_get_type(
 
 #else
 #error Missing directory entry structure definition
-#endif
+#endif /* defined( WINAPI ) && ( WINVER >= 0x0400 ) */
 
 #if defined( WINAPI ) && ( WINVER >= 0x0400 )
 
@@ -656,7 +660,8 @@ int libcdirectory_directory_entry_get_name(
 	internal_directory_entry->name_size = narrow_directory_name_size;
 #else
 	*name = internal_directory_entry->find_data.cFileName;
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 	return( 1 );
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -675,7 +680,8 @@ on_error:
 
 #elif defined( WINAPI )
 
-/* TODO */
+/* TODO
+ */
 #error WINAPI directory entry structure for Windows earlier than NT4 not implemented
 
 #elif defined( HAVE_DIRENT_H )
@@ -723,7 +729,7 @@ int libcdirectory_directory_entry_get_name(
 
 #else
 #error Missing directory entry structure definition
-#endif
+#endif /* defined( WINAPI ) && ( WINVER >= 0x0400 ) */
 
 #if defined( HAVE_WIDE_CHARACTER_TYPE )
 
@@ -835,7 +841,7 @@ int libcdirectory_directory_entry_get_name_wide(
 	*name = internal_directory_entry->wide_name;
 
 	internal_directory_entry->name_size = wide_directory_name_size;
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
 
 	return( 1 );
 
@@ -855,7 +861,8 @@ on_error:
 
 #elif defined( WINAPI )
 
-/* TODO */
+/* TODO
+ */
 #error WINAPI directory entry structure for Windows earlier than NT4 not implemented
 
 #elif defined( HAVE_DIRENT_H )
@@ -974,7 +981,7 @@ on_error:
 
 #else
 #error Missing directory entry structure definition
-#endif
+#endif /* defined( WINAPI ) && ( WINVER >= 0x0400 ) */
 
 #endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
 

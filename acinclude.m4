@@ -13,16 +13,22 @@ AC_DEFUN([AX_LIBCDIRECTORY_CHECK_DEPRECATED_READDIR_R],
   # Force the compiler to treat warnings as errors
   CFLAGS="$CFLAGS -Werror -Wdeprecated-declarations"
 
+  AC_LANG_PUSH(C)
+
   AC_COMPILE_IFELSE(
     [AC_LANG_PROGRAM(
-     [[#include <sys/types.h>
-       #include <dirent.h>]],
-     [[DIR *dirp = 0;
-       struct dirent entry;
-       struct dirent *result;
-       readdir_r(dirp, &entry, &result);]])],
+      [[#include <sys/types.h>
+        #include <dirent.h>]],
+      [[DIR *dirp = 0;
+        struct dirent entry;
+        struct dirent *result;
+        readdir_r(dirp, &entry, &result);]])],
     [ac_cv_readdir_r_deprecated=no],
     [ac_cv_readdir_r_deprecated=yes])
+
+  AC_LANG_POP(C)
+
+  CFLAGS="$BACKUP_CFLAGS"
 
   AC_MSG_RESULT(
     [$ac_cv_readdir_r_deprecated])
@@ -34,8 +40,6 @@ AC_DEFUN([AX_LIBCDIRECTORY_CHECK_DEPRECATED_READDIR_R],
       [1],
       [Define to 1 whether readdir_r is deprecated.])
     ])
-
-  CFLAGS="$BACKUP_CFLAGS"
   ])
 
 dnl Function to detect if libcdirectory dependencies are available

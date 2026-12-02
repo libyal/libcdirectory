@@ -77,7 +77,7 @@ int libcdirectory_error_sprint(
  */
 int libcdirectory_error_backtrace_fprint(
      libcdirectory_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

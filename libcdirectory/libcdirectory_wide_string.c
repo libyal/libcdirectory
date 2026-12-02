@@ -49,8 +49,10 @@ int libcdirectory_wide_string_compare_no_case(
 	}
 	while( comparision_length > 0 )
 	{
-		character1 = towlower( *string1 );
-		character2 = towlower( *string2 );
+		character1 = towlower(
+		              *string1 );
+		character2 = towlower(
+		              *string2 );
 
 		if( ( character1 == 0 )
 		 || ( character1 != character2 ) )

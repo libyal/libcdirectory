@@ -37,13 +37,9 @@
 
 #if defined( __GNUC__ ) && !defined( LIBCDIRECTORY_DLL_IMPORT )
 
-extern \
-int libcdirectory_directory_entry_copy(
-     libcdirectory_directory_entry_t *destination_directory_entry,
-     libcdirectory_directory_entry_t *source_directory_entry,
-     libcerror_error_t **error );
+#include "../libcdirectory/libcdirectory_directory_entry.h"
 
-#endif /* #if defined( __GNUC__ ) && !defined( LIBCDIRECTORY_DLL_IMPORT ) */
+#endif /* defined( __GNUC__ ) && !defined( LIBCDIRECTORY_DLL_IMPORT ) */
 
 /* Tests the libcdirectory_directory_entry_initialize function
  * Returns 1 if successful or 0 if not
@@ -294,10 +290,20 @@ int cdirectory_test_directory_entry_copy(
 	uint8_t entry_type                                           = 0;
 	int result                                                   = 0;
 
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+	wchar_t *wide_entry_name                                     = NULL;
+#endif
+
 #if defined( HAVE_CASE_INSENSITIVE_FILE_SYSTEM ) || defined( WINAPI )
 	uint8_t compare_flags                                        = LIBCDIRECTORY_COMPARE_FLAG_NO_CASE;
 #else
 	uint8_t compare_flags                                        = 0;
+#endif
+
+#if defined( HAVE_CDIRECTORY_TEST_MEMORY )
+	int number_of_malloc_fail_tests                              = 1;
+	int number_of_memcpy_fail_tests                              = 2;
+	int test_number                                              = 0;
 #endif
 
 	/* Initialize test
@@ -484,35 +490,138 @@ int cdirectory_test_directory_entry_copy(
 	 result,
 	 0 );
 
-#if defined( HAVE_CDIRECTORY_TEST_MEMORY )
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
 
-	/* Test libcdirectory_directory_entry_copy with memcpy failing
+	/* Populate wide_name on the source entry and test copying it
 	 */
-	cdirectory_test_memcpy_attempts_before_fail = 0;
+	result = libcdirectory_directory_entry_get_name_wide(
+	          directory_entry,
+	          &wide_entry_name,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	result = libcdirectory_directory_entry_copy(
 	          destination_directory_entry,
 	          directory_entry,
 	          &error );
 
-	if( cdirectory_test_memcpy_attempts_before_fail != -1 )
-	{
-		cdirectory_test_memcpy_attempts_before_fail = -1;
-	}
-	else
-	{
-		CDIRECTORY_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-		CDIRECTORY_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
-		libcerror_error_free(
-		 &error );
+	/* Test copying again when destination already has a wide_name
+	 */
+	result = libcdirectory_directory_entry_copy(
+	          destination_directory_entry,
+	          directory_entry,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+#if defined( HAVE_CDIRECTORY_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libcdirectory_directory_entry_copy with malloc failing
+		 */
+		cdirectory_test_malloc_attempts_before_fail = test_number;
+
+		result = libcdirectory_directory_entry_copy(
+		          destination_directory_entry,
+		          directory_entry,
+		          &error );
+
+		if( cdirectory_test_malloc_attempts_before_fail != -1 )
+		{
+			cdirectory_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			CDIRECTORY_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
 	}
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		/* Test libcdirectory_directory_entry_copy with memcpy failing
+		 */
+		cdirectory_test_memcpy_attempts_before_fail = test_number;
+
+		result = libcdirectory_directory_entry_copy(
+		          destination_directory_entry,
+		          directory_entry,
+		          &error );
+
+		if( cdirectory_test_memcpy_attempts_before_fail != -1 )
+		{
+			cdirectory_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			CDIRECTORY_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	/* Restore destination entry so subsequent assertions succeed
+	 */
+	result = libcdirectory_directory_entry_copy(
+	          destination_directory_entry,
+	          directory_entry,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 #endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
 
 	/* Clean up
@@ -672,7 +781,7 @@ on_error:
 	return( 0 );
 }
 
-#endif /* #if defined( __GNUC__ ) && !defined( LIBCDIRECTORY_DLL_IMPORT ) */
+#endif /* defined( __GNUC__ ) && !defined( LIBCDIRECTORY_DLL_IMPORT ) */
 
 /* Tests the libcdirectory_directory_entry_get_type function
  * Returns 1 if successful or 0 if not
@@ -680,16 +789,20 @@ on_error:
 int cdirectory_test_directory_entry_get_type(
      void )
 {
-	libcdirectory_directory_t *directory             = NULL;
-	libcdirectory_directory_entry_t *directory_entry = NULL;
-	libcerror_error_t *error                         = NULL;
-	int result                                       = 0;
-	uint8_t entry_type                               = 0;
+	libcdirectory_directory_t *directory                               = NULL;
+	libcdirectory_directory_entry_t *directory_entry                   = NULL;
+	libcerror_error_t *error                                           = NULL;
+	uint8_t entry_type                                                 = 0;
+	int result                                                         = 0;
+
+#if defined( __GNUC__ ) && !defined( LIBCDIRECTORY_DLL_IMPORT ) && !defined( WINAPI ) && defined( HAVE_DIRENT_H )
+	libcdirectory_internal_directory_entry_t *internal_directory_entry = NULL;
+#endif
 
 #if defined( HAVE_CASE_INSENSITIVE_FILE_SYSTEM ) || defined( WINAPI )
-	uint8_t compare_flags                            = LIBCDIRECTORY_COMPARE_FLAG_NO_CASE;
+	uint8_t compare_flags                                              = LIBCDIRECTORY_COMPARE_FLAG_NO_CASE;
 #else
-	uint8_t compare_flags                            = 0;
+	uint8_t compare_flags                                              = 0;
 #endif
 
 	/* Initialize test
@@ -756,6 +869,391 @@ int cdirectory_test_directory_entry_get_type(
 	CDIRECTORY_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+#if defined( __GNUC__ ) && !defined( LIBCDIRECTORY_DLL_IMPORT ) && !defined( WINAPI ) && defined( HAVE_DIRENT_H )
+
+	internal_directory_entry = (libcdirectory_internal_directory_entry_t *) directory_entry;
+
+#if defined( LIBCDIRECTORY_HAVE_DIRENT_D_TYPE )
+
+	internal_directory_entry->entry.d_type = DT_BLK;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_DEVICE );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_directory_entry->entry.d_type = DT_CHR;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_DEVICE );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_directory_entry->entry.d_type = DT_DIR;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_DIRECTORY );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_directory_entry->entry.d_type = DT_FIFO;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_PIPE );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_directory_entry->entry.d_type = DT_LNK;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_LINK );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_directory_entry->entry.d_type = DT_SOCK;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_SOCKET );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_directory_entry->entry.d_type = DT_UNKNOWN;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_UNDEFINED );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( DT_WHT )
+
+	internal_directory_entry->entry.d_type = DT_WHT;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_WHITEOUT );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( DT_WHT ) */
+
+	internal_directory_entry->entry.d_type = 0xff;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_directory_entry->entry.d_type = DT_REG;
+
+#else
+
+	internal_directory_entry->st_mode = S_IFBLK;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_DEVICE );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_directory_entry->st_mode = S_IFCHR;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_DEVICE );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_directory_entry->st_mode = S_IFDIR;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_DIRECTORY );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	internal_directory_entry->st_mode = S_IFIFO;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_PIPE );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( S_IFLNK )
+
+	internal_directory_entry->st_mode = S_IFLNK;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_LINK );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( S_IFLNK ) */
+
+#if defined( S_IFSOCK )
+
+	internal_directory_entry->st_mode = S_IFSOCK;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_SOCKET );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( S_IFSOCK ) */
+
+#if defined( S_IFWHT )
+
+	internal_directory_entry->st_mode = S_IFWHT;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "entry_type",
+	 entry_type,
+	 LIBCDIRECTORY_ENTRY_TYPE_WHITEOUT );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* defined( S_IFWHT ) */
+
+	internal_directory_entry->st_mode = 0;
+
+	result = libcdirectory_directory_entry_get_type(
+	          directory_entry,
+	          &entry_type,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	internal_directory_entry->st_mode = S_IFREG;
+
+#endif /* defined( LIBCDIRECTORY_HAVE_DIRENT_D_TYPE ) */
+
+#endif /* defined( __GNUC__ ) && !defined( LIBCDIRECTORY_DLL_IMPORT ) && !defined( WINAPI ) && defined( HAVE_DIRENT_H ) */
 
 	/* Test error cases
 	 */
@@ -1043,16 +1541,20 @@ on_error:
 int cdirectory_test_directory_entry_get_name_wide(
      void )
 {
-	libcdirectory_directory_t *directory             = NULL;
-	libcdirectory_directory_entry_t *directory_entry = NULL;
-	libcerror_error_t *error                         = NULL;
-	wchar_t *entry_name                              = NULL;
-	int result                                       = 0;
+	libcdirectory_directory_t *directory                               = NULL;
+	libcdirectory_directory_entry_t *directory_entry                   = NULL;
+	libcerror_error_t *error                                           = NULL;
+	wchar_t *entry_name                                                = NULL;
+	int result                                                         = 0;
+
+#if defined( __GNUC__ ) && !defined( LIBCDIRECTORY_DLL_IMPORT ) && !defined( WINAPI ) && defined( HAVE_DIRENT_H )
+	libcdirectory_internal_directory_entry_t *internal_directory_entry = NULL;
+#endif
 
 #if defined( HAVE_CASE_INSENSITIVE_FILE_SYSTEM ) || defined( WINAPI )
-	uint8_t compare_flags                            = LIBCDIRECTORY_COMPARE_FLAG_NO_CASE;
+	uint8_t compare_flags                                              = LIBCDIRECTORY_COMPARE_FLAG_NO_CASE;
 #else
-	uint8_t compare_flags                            = 0;
+	uint8_t compare_flags                                              = 0;
 #endif
 
 	/* Initialize test
@@ -1160,6 +1662,65 @@ int cdirectory_test_directory_entry_get_name_wide(
 
 	libcerror_error_free(
 	 &error );
+
+#if defined( HAVE_CDIRECTORY_TEST_MEMORY )
+
+	/* Test libcdirectory_directory_entry_get_name_wide with malloc failing
+	 */
+	cdirectory_test_malloc_attempts_before_fail = 0;
+
+	result = libcdirectory_directory_entry_get_name_wide(
+	          directory_entry,
+	          &entry_name,
+	          &error );
+
+	if( cdirectory_test_malloc_attempts_before_fail != -1 )
+	{
+		cdirectory_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CDIRECTORY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
+
+#if defined( __GNUC__ ) && !defined( LIBCDIRECTORY_DLL_IMPORT ) && !defined( WINAPI ) && defined( HAVE_DIRENT_H )
+
+	/* Test libcdirectory_directory_entry_get_name_wide with invalid UTF-8 name
+	 */
+	internal_directory_entry = (libcdirectory_internal_directory_entry_t *) directory_entry;
+
+	internal_directory_entry->entry.d_name[ 0 ] = (char) 0xff;
+	internal_directory_entry->entry.d_name[ 1 ] = 0;
+
+	result = libcdirectory_directory_entry_get_name_wide(
+	          directory_entry,
+	          &entry_name,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBCDIRECTORY_DLL_IMPORT ) && !defined( WINAPI ) && defined( HAVE_DIRENT_H ) */
 
 	/* Clean up
 	 */
@@ -1272,7 +1833,7 @@ int main(
 	 "libcdirectory_directory_entry_copy",
 	 cdirectory_test_directory_entry_copy );
 
-#endif /* #if defined( __GNUC__ ) && !defined( LIBCDIRECTORY_DLL_IMPORT ) */
+#endif /* defined( __GNUC__ ) && !defined( LIBCDIRECTORY_DLL_IMPORT ) */
 
 	CDIRECTORY_TEST_RUN(
 	 "libcdirectory_directory_entry_get_type",

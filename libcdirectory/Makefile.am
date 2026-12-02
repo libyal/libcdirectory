@@ -11,10 +11,10 @@ lib_LTLIBRARIES = libcdirectory.la
 libcdirectory_la_SOURCES = \
 	libcdirectory.c \
 	libcdirectory_definitions.h \
-	libcdirectory_error.c libcdirectory_error.h \
-	libcdirectory_extern.h \
 	libcdirectory_directory.c libcdirectory_directory.h \
 	libcdirectory_directory_entry.c libcdirectory_directory_entry.h \
+	libcdirectory_error.c libcdirectory_error.h \
+	libcdirectory_extern.h \
 	libcdirectory_libcerror.h \
 	libcdirectory_libclocale.h \
 	libcdirectory_libuna.h \
@@ -32,9 +32,9 @@ libcdirectory_la_LIBADD = \
 libcdirectory_la_LDFLAGS = -no-undefined -version-info 1:0:0
 
 EXTRA_DIST = \
-	libcdirectory_definitions.h.in \
 	libcdirectory.rc \
-	libcdirectory.rc.in
+	libcdirectory.rc.in \
+	libcdirectory_definitions.h.in
 
 DISTCLEANFILES = \
 	libcdirectory_definitions.h \

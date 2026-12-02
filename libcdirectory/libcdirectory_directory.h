@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBCDIRECTORY_DIRECTORY_H )
-#define _LIBCDIRECTORY_DIRECTORY_H
+#if !defined( _LIBCDIRECTORY_INTERNAL_DIRECTORY_H )
+#define _LIBCDIRECTORY_INTERNAL_DIRECTORY_H
 
 #include <common.h>
 #include <types.h>
@@ -43,19 +43,29 @@ typedef struct libcdirectory_internal_directory libcdirectory_internal_directory
 struct libcdirectory_internal_directory
 {
 #if defined( WINAPI )
+	/* The directory handle
+	 */
 	HANDLE handle;
 
+	/* The first directory entry
+	 */
 	libcdirectory_directory_entry_t *first_entry;
 
 #elif defined( HAVE_DIRENT_H )
+	/* The directory stream
+	 */
 	DIR *stream;
 
 #if !defined( LIBCDIRECTORY_HAVE_DIRENT_D_TYPE )
+	/* The directory path
+	 */
 	system_character_t *path;
 
+	/* The directory path size
+	 */
 	size_t path_size;
 #endif
-#endif
+#endif /* defined( WINAPI ) */
 };
 
 LIBCDIRECTORY_EXTERN \
@@ -123,5 +133,5 @@ int libcdirectory_directory_has_entry_wide(
 }
 #endif
 
-#endif /* !defined( _LIBCDIRECTORY_DIRECTORY_H ) */
+#endif /* !defined( _LIBCDIRECTORY_INTERNAL_DIRECTORY_H ) */
 

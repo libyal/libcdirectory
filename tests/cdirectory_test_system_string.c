@@ -23,8 +23,8 @@
 #include <file_stream.h>
 #include <narrow_string.h>
 #include <system_string.h>
-#include <wide_string.h>
 #include <types.h>
+#include <wide_string.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
@@ -33,6 +33,7 @@
 #include "cdirectory_test_libcdirectory.h"
 #include "cdirectory_test_libcerror.h"
 #include "cdirectory_test_macros.h"
+#include "cdirectory_test_memory.h"
 #include "cdirectory_test_unused.h"
 
 #include "../libcdirectory/libcdirectory_system_string.h"
@@ -64,6 +65,54 @@ int cdirectory_test_system_string_size_to_narrow_string(
 	 "narrow_string_size",
 	 narrow_string_size,
 	 (size_t) 12 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with non-UTF-8 codepage
+	 */
+	result = libcdirectory_set_codepage(
+	          LIBCDIRECTORY_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_system_string_size_to_narrow_string(
+	          _SYSTEM_STRING( "test string" ),
+	          12,
+	          &narrow_string_size,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_SIZE(
+	 "narrow_string_size",
+	 narrow_string_size,
+	 (size_t) 12 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_set_codepage(
+	          0,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	CDIRECTORY_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -163,6 +212,50 @@ int cdirectory_test_system_string_copy_to_narrow_string(
 	 "error",
 	 error );
 
+	/* Test with non-UTF-8 codepage
+	 */
+	result = libcdirectory_set_codepage(
+	          LIBCDIRECTORY_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_system_string_copy_to_narrow_string(
+	          _SYSTEM_STRING( "test string" ),
+	          12,
+	          narrow_string,
+	          32,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_set_codepage(
+	          0,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test error cases
 	 */
 	result = libcdirectory_system_string_copy_to_narrow_string(
@@ -260,7 +353,38 @@ int cdirectory_test_system_string_copy_to_narrow_string(
 	libcerror_error_free(
 	 &error );
 
-/* TODO add test with failing system_string_copy */
+#if defined( HAVE_CDIRECTORY_TEST_MEMORY )
+
+	/* Test libcdirectory_system_string_copy_to_narrow_string with memcpy failing
+	 */
+	cdirectory_test_memcpy_attempts_before_fail = 0;
+
+	result = libcdirectory_system_string_copy_to_narrow_string(
+	          _SYSTEM_STRING( "test string" ),
+	          12,
+	          narrow_string,
+	          32,
+	          &error );
+
+	if( cdirectory_test_memcpy_attempts_before_fail != -1 )
+	{
+		cdirectory_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CDIRECTORY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
 
 	return( 1 );
 
@@ -270,6 +394,10 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
+	libcdirectory_set_codepage(
+	 0,
+	 NULL );
+
 	return( 0 );
 }
 
@@ -298,6 +426,54 @@ int cdirectory_test_system_string_size_from_narrow_string(
 	 "system_string_size",
 	 system_string_size,
 	 (size_t) 12 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with non-UTF-8 codepage
+	 */
+	result = libcdirectory_set_codepage(
+	          LIBCDIRECTORY_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_system_string_size_from_narrow_string(
+	          "test string",
+	          12,
+	          &system_string_size,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_SIZE(
+	 "system_string_size",
+	 system_string_size,
+	 (size_t) 12 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_set_codepage(
+	          0,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	CDIRECTORY_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -397,6 +573,50 @@ int cdirectory_test_system_string_copy_from_narrow_string(
 	 "error",
 	 error );
 
+	/* Test with non-UTF-8 codepage
+	 */
+	result = libcdirectory_set_codepage(
+	          LIBCDIRECTORY_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_system_string_copy_from_narrow_string(
+	          system_string,
+	          32,
+	          "test string",
+	          12,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_set_codepage(
+	          0,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test error cases
 	 */
 	result = libcdirectory_system_string_copy_from_narrow_string(
@@ -494,7 +714,38 @@ int cdirectory_test_system_string_copy_from_narrow_string(
 	libcerror_error_free(
 	 &error );
 
-/* TODO add test with failing system_string_copy */
+#if defined( HAVE_CDIRECTORY_TEST_MEMORY )
+
+	/* Test libcdirectory_system_string_copy_from_narrow_string with memcpy failing
+	 */
+	cdirectory_test_memcpy_attempts_before_fail = 0;
+
+	result = libcdirectory_system_string_copy_from_narrow_string(
+	          system_string,
+	          32,
+	          "test string",
+	          12,
+	          &error );
+
+	if( cdirectory_test_memcpy_attempts_before_fail != -1 )
+	{
+		cdirectory_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CDIRECTORY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
 
 	return( 1 );
 
@@ -504,6 +755,10 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
+	libcdirectory_set_codepage(
+	 0,
+	 NULL );
+
 	return( 0 );
 }
 
@@ -534,6 +789,54 @@ int cdirectory_test_system_string_size_to_wide_string(
 	 "wide_string_size",
 	 wide_string_size,
 	 (size_t) 12 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with non-UTF-8 codepage
+	 */
+	result = libcdirectory_set_codepage(
+	          LIBCDIRECTORY_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_system_string_size_to_wide_string(
+	          _SYSTEM_STRING( "test string" ),
+	          12,
+	          &wide_string_size,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_SIZE(
+	 "wide_string_size",
+	 wide_string_size,
+	 (size_t) 12 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_set_codepage(
+	          0,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	CDIRECTORY_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -633,6 +936,50 @@ int cdirectory_test_system_string_copy_to_wide_string(
 	 "error",
 	 error );
 
+	/* Test with non-UTF-8 codepage
+	 */
+	result = libcdirectory_set_codepage(
+	          LIBCDIRECTORY_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_system_string_copy_to_wide_string(
+	          _SYSTEM_STRING( "test string" ),
+	          12,
+	          wide_string,
+	          32,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_set_codepage(
+	          0,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test error cases
 	 */
 	result = libcdirectory_system_string_copy_to_wide_string(
@@ -730,7 +1077,38 @@ int cdirectory_test_system_string_copy_to_wide_string(
 	libcerror_error_free(
 	 &error );
 
-/* TODO add test with failing system_string_copy */
+#if defined( HAVE_CDIRECTORY_TEST_MEMORY )
+
+	/* Test libcdirectory_system_string_copy_to_wide_string with memcpy failing
+	 */
+	cdirectory_test_memcpy_attempts_before_fail = 0;
+
+	result = libcdirectory_system_string_copy_to_wide_string(
+	          _SYSTEM_STRING( "test string" ),
+	          12,
+	          wide_string,
+	          32,
+	          &error );
+
+	if( cdirectory_test_memcpy_attempts_before_fail != -1 )
+	{
+		cdirectory_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CDIRECTORY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
 
 	return( 1 );
 
@@ -740,6 +1118,10 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
+	libcdirectory_set_codepage(
+	 0,
+	 NULL );
+
 	return( 0 );
 }
 
@@ -768,6 +1150,54 @@ int cdirectory_test_system_string_size_from_wide_string(
 	 "system_string_size",
 	 system_string_size,
 	 (size_t) 12 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with non-UTF-8 codepage
+	 */
+	result = libcdirectory_set_codepage(
+	          LIBCDIRECTORY_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_system_string_size_from_wide_string(
+	          L"test string",
+	          12,
+	          &system_string_size,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_SIZE(
+	 "system_string_size",
+	 system_string_size,
+	 (size_t) 12 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_set_codepage(
+	          0,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
 	CDIRECTORY_TEST_ASSERT_IS_NULL(
 	 "error",
@@ -867,6 +1297,50 @@ int cdirectory_test_system_string_copy_from_wide_string(
 	 "error",
 	 error );
 
+	/* Test with non-UTF-8 codepage
+	 */
+	result = libcdirectory_set_codepage(
+	          LIBCDIRECTORY_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_system_string_copy_from_wide_string(
+	          system_string,
+	          32,
+	          L"test string",
+	          12,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libcdirectory_set_codepage(
+	          0,
+	          &error );
+
+	CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	CDIRECTORY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test error cases
 	 */
 	result = libcdirectory_system_string_copy_from_wide_string(
@@ -964,7 +1438,38 @@ int cdirectory_test_system_string_copy_from_wide_string(
 	libcerror_error_free(
 	 &error );
 
-/* TODO add test with failing system_string_copy */
+#if defined( HAVE_CDIRECTORY_TEST_MEMORY )
+
+	/* Test libcdirectory_system_string_copy_from_wide_string with memcpy failing
+	 */
+	cdirectory_test_memcpy_attempts_before_fail = 0;
+
+	result = libcdirectory_system_string_copy_from_wide_string(
+	          system_string,
+	          32,
+	          L"test string",
+	          12,
+	          &error );
+
+	if( cdirectory_test_memcpy_attempts_before_fail != -1 )
+	{
+		cdirectory_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		CDIRECTORY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		CDIRECTORY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
 
 	return( 1 );
 
@@ -974,6 +1479,10 @@ on_error:
 		libcerror_error_free(
 		 &error );
 	}
+	libcdirectory_set_codepage(
+	 0,
+	 NULL );
+
 	return( 0 );
 }
 

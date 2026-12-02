@@ -23,8 +23,8 @@
 #define _LIBCDIRECTORY_WIDE_STRING_H
 
 #include <common.h>
-#include <wide_string.h>
 #include <types.h>
+#include <wide_string.h>
 
 #if defined( __cplusplus )
 extern "C" {

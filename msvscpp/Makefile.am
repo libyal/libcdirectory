@@ -4,11 +4,11 @@ MSVSCPP_FILES = \
 	cdirectory_test_error/cdirectory_test_error.vcproj \
 	cdirectory_test_support/cdirectory_test_support.vcproj \
 	cdirectory_test_system_string/cdirectory_test_system_string.vcproj \
+	libcdirectory.sln \
 	libcdirectory/libcdirectory.vcproj \
 	libcerror/libcerror.vcproj \
 	libclocale/libclocale.vcproj \
-	libuna/libuna.vcproj \
-	libcdirectory.sln
+	libuna/libuna.vcproj
 
 EXTRA_DIST = \
 	$(MSVSCPP_FILES)

@@ -19,15 +19,11 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#if !defined( _LIBCDIRECTORY_DIRECTORY_ENTRY_H )
-#define _LIBCDIRECTORY_DIRECTORY_ENTRY_H
+#if !defined( _LIBCDIRECTORY_INTERNAL_DIRECTORY_ENTRY_H )
+#define _LIBCDIRECTORY_INTERNAL_DIRECTORY_ENTRY_H
 
 #include <common.h>
 #include <types.h>
-
-#if defined( HAVE_SYS_STAT_H )
-#include <sys/stat.h>
-#endif
 
 #if defined( __BORLANDC__ ) && __BORLANDC__ <= 0x0520
 #include <dir.h>
@@ -41,11 +37,15 @@
 #include <io.h>
 #endif
 
+#if defined( HAVE_SYS_STAT_H )
+#include <sys/stat.h>
+#endif
+
 #include "libcdirectory_extern.h"
 #include "libcdirectory_libcerror.h"
 #include "libcdirectory_types.h"
 
-#if defined( HAVE_DIRENT_H ) && ( defined( _DIRENT_HAVE_D_TYPE ) || defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) )
+#if defined( HAVE_DIRENT_H ) && ( defined( _DIRENT_HAVE_D_TYPE ) || defined( __APPLE__ ) || defined( __FreeBSD__ ) || defined( __NetBSD__ ) || defined( __OpenBSD__ ) )
 #define LIBCDIRECTORY_HAVE_DIRENT_D_TYPE
 #endif
 
@@ -58,21 +58,33 @@ typedef struct libcdirectory_internal_directory_entry libcdirectory_internal_dir
 struct libcdirectory_internal_directory_entry
 {
 #if defined( WINAPI )
+	/* The find data
+	 */
 	WIN32_FIND_DATA find_data;
 
 #elif defined( HAVE_DIRENT_H )
+	/* The directory entry
+	 */
 	struct dirent entry;
 
 #if !defined( LIBCDIRECTORY_HAVE_DIRENT_D_TYPE )
+	/* The file mode
+	 */
 	mode_t st_mode;
 #endif
 #endif /* defined( WINAPI ) */
 
 #if defined( HAVE_WIDE_CHARACTER_TYPE ) && defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	/* The narrow name
+	 */
 	char *narrow_name;
 #else
+	/* The wide name
+	 */
 	wchar_t *wide_name;
 #endif
+	/* The name size
+	 */
 	size_t name_size;
 };
 
@@ -117,5 +129,5 @@ int libcdirectory_directory_entry_get_name_wide(
 }
 #endif
 
-#endif /* !defined( _LIBCDIRECTORY_DIRECTORY_ENTRY_H ) */
+#endif /* !defined( _LIBCDIRECTORY_INTERNAL_DIRECTORY_ENTRY_H ) */
 
