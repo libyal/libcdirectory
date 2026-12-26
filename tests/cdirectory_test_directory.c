@@ -178,9 +178,12 @@ int cdirectory_test_directory_initialize(
 
 #if defined( HAVE_CDIRECTORY_TEST_MEMORY )
 	int number_of_malloc_fail_tests      = 1;
-	int number_of_memset_fail_tests      = 1;
 	int test_number                      = 0;
+
+#if defined( OPTIMIZATION_DISABLED )
+	int number_of_memset_fail_tests      = 1;
 #endif
+#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
 
 	/* Test regular cases
 	 */
@@ -300,6 +303,8 @@ int cdirectory_test_directory_initialize(
 			 &error );
 		}
 	}
+#if defined( OPTIMIZATION_DISABLED )
+
 	for( test_number = 0;
 	     test_number < number_of_memset_fail_tests;
 	     test_number++ )
@@ -342,6 +347,7 @@ int cdirectory_test_directory_initialize(
 			 &error );
 		}
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
 #endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
 
 	return( 1 );
@@ -1157,7 +1163,7 @@ int cdirectory_test_directory_read_entry(
 	 "error",
 	 error );
 
-#if defined( HAVE_CDIRECTORY_TEST_MEMORY )
+#if defined( HAVE_CDIRECTORY_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
 
 	/* Test libcdirectory_directory_read_entry with memset failing
 	 */
@@ -1186,6 +1192,8 @@ int cdirectory_test_directory_read_entry(
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( HAVE_NO_BUILTIN_MEMCPY )
+
 	/* Test libcdirectory_directory_read_entry with memcpy failing
 	 */
 	cdirectory_test_memcpy_attempts_before_fail = 0;
@@ -1213,7 +1221,8 @@ int cdirectory_test_directory_read_entry(
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
+#endif /* defined( HAVE_NO_BUILTIN_MEMCPY ) */
+#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
 
 #if defined( HAVE_CDIRECTORY_TEST_FUNCTION_HOOK ) && defined( HAVE_READDIR ) && ( !defined( HAVE_READDIR_R ) || defined( HAVE_DEPRECATED_READDIR_R ) )
 
@@ -2052,7 +2061,7 @@ int cdirectory_test_directory_has_entry(
 	libcerror_error_t *error                         = NULL;
 	int result                                       = 0;
 
-#if defined( HAVE_CDIRECTORY_TEST_MEMORY )
+#if defined( HAVE_CDIRECTORY_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
 	int number_of_memcpy_fail_tests                  = 128;
 	int test_number                                  = 0;
 #endif
@@ -2424,6 +2433,8 @@ int cdirectory_test_directory_has_entry(
 		libcerror_error_free(
 		 &error );
 	}
+#if defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
+
 	/* Test libcdirectory_directory_has_entry with memcpy failing on exact match
 	 */
 	for( test_number = 0;
@@ -2578,6 +2589,7 @@ int cdirectory_test_directory_has_entry(
 		 "error",
 		 error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
 #endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
 
 #if defined( HAVE_CDIRECTORY_TEST_FUNCTION_HOOK ) && defined( HAVE_READDIR ) && ( !defined( HAVE_READDIR_R ) || defined( HAVE_DEPRECATED_READDIR_R ) ) && defined( _DIRENT_HAVE_D_TYPE )
@@ -2736,9 +2748,12 @@ int cdirectory_test_directory_has_entry_wide(
 
 #if defined( HAVE_CDIRECTORY_TEST_MEMORY )
 	int number_of_malloc_fail_tests                  = 2;
-	int number_of_memcpy_fail_tests                  = 128;
 	int test_number                                  = 0;
+
+#if defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
+	int number_of_memcpy_fail_tests                  = 128;
 #endif
+#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
 
 	/* Initialize test
 	 */
@@ -3136,6 +3151,8 @@ int cdirectory_test_directory_has_entry_wide(
 		 "error",
 		 error );
 	}
+#if defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
+
 	/* Test libcdirectory_directory_has_entry_wide with memcpy failing on exact match
 	 */
 	for( test_number = 0;
@@ -3290,6 +3307,7 @@ int cdirectory_test_directory_has_entry_wide(
 		 "error",
 		 error );
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
 #endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
 
 #if defined( HAVE_CDIRECTORY_TEST_FUNCTION_HOOK ) && defined( HAVE_READDIR ) && ( !defined( HAVE_READDIR_R ) || defined( HAVE_DEPRECATED_READDIR_R ) ) && defined( _DIRENT_HAVE_D_TYPE )

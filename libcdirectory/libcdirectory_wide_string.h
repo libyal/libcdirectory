@@ -42,7 +42,7 @@ extern "C" {
 int libcdirectory_wide_string_compare_no_case(
      const wchar_t *string1,
      const wchar_t *string2,
-     size_t comparision_length );
+     size_t comparison_length );
 
 #endif /* defined( TOWLOWER ) && !defined( HAVE_WCSNCASECMP ) && !defined( HAVE_WCSCASECMP ) && !defined( WINAPI ) */
 

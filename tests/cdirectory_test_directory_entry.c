@@ -53,9 +53,12 @@ int cdirectory_test_directory_entry_initialize(
 
 #if defined( HAVE_CDIRECTORY_TEST_MEMORY )
 	int number_of_malloc_fail_tests                  = 1;
-	int number_of_memset_fail_tests                  = 1;
 	int test_number                                  = 0;
+
+#if defined( OPTIMIZATION_DISABLED )
+	int number_of_memset_fail_tests                  = 1;
 #endif
+#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
 
 	/* Test regular cases
 	 */
@@ -175,6 +178,8 @@ int cdirectory_test_directory_entry_initialize(
 			 &error );
 		}
 	}
+#if defined( OPTIMIZATION_DISABLED )
+
 	for( test_number = 0;
 	     test_number < number_of_memset_fail_tests;
 	     test_number++ )
@@ -217,6 +222,7 @@ int cdirectory_test_directory_entry_initialize(
 			 &error );
 		}
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
 #endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
 
 	return( 1 );
@@ -302,9 +308,12 @@ int cdirectory_test_directory_entry_copy(
 
 #if defined( HAVE_CDIRECTORY_TEST_MEMORY )
 	int number_of_malloc_fail_tests                              = 1;
-	int number_of_memcpy_fail_tests                              = 2;
 	int test_number                                              = 0;
+
+#if defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
+	int number_of_memcpy_fail_tests                              = 2;
 #endif
+#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
 
 	/* Initialize test
 	 */
@@ -574,6 +583,8 @@ int cdirectory_test_directory_entry_copy(
 			 &error );
 		}
 	}
+#if defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
+
 	for( test_number = 0;
 	     test_number < number_of_memcpy_fail_tests;
 	     test_number++ )
@@ -606,6 +617,8 @@ int cdirectory_test_directory_entry_copy(
 			 &error );
 		}
 	}
+#endif /* defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
+
 	/* Restore destination entry so subsequent assertions succeed
 	 */
 	result = libcdirectory_directory_entry_copy(

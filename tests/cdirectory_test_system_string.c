@@ -353,7 +353,7 @@ int cdirectory_test_system_string_copy_to_narrow_string(
 	libcerror_error_free(
 	 &error );
 
-#if defined( HAVE_CDIRECTORY_TEST_MEMORY )
+#if defined( HAVE_CDIRECTORY_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
 
 	/* Test libcdirectory_system_string_copy_to_narrow_string with memcpy failing
 	 */
@@ -384,7 +384,7 @@ int cdirectory_test_system_string_copy_to_narrow_string(
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
+#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
 
 	return( 1 );
 
@@ -714,7 +714,7 @@ int cdirectory_test_system_string_copy_from_narrow_string(
 	libcerror_error_free(
 	 &error );
 
-#if defined( HAVE_CDIRECTORY_TEST_MEMORY )
+#if defined( HAVE_CDIRECTORY_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
 
 	/* Test libcdirectory_system_string_copy_from_narrow_string with memcpy failing
 	 */
@@ -745,7 +745,7 @@ int cdirectory_test_system_string_copy_from_narrow_string(
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
+#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
 
 	return( 1 );
 
@@ -1077,7 +1077,7 @@ int cdirectory_test_system_string_copy_to_wide_string(
 	libcerror_error_free(
 	 &error );
 
-#if defined( HAVE_CDIRECTORY_TEST_MEMORY )
+#if defined( HAVE_CDIRECTORY_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
 
 	/* Test libcdirectory_system_string_copy_to_wide_string with memcpy failing
 	 */
@@ -1108,7 +1108,7 @@ int cdirectory_test_system_string_copy_to_wide_string(
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
+#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
 
 	return( 1 );
 
@@ -1438,7 +1438,7 @@ int cdirectory_test_system_string_copy_from_wide_string(
 	libcerror_error_free(
 	 &error );
 
-#if defined( HAVE_CDIRECTORY_TEST_MEMORY )
+#if defined( HAVE_CDIRECTORY_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY )
 
 	/* Test libcdirectory_system_string_copy_from_wide_string with memcpy failing
 	 */
@@ -1469,7 +1469,7 @@ int cdirectory_test_system_string_copy_from_wide_string(
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) */
+#endif /* defined( HAVE_CDIRECTORY_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) && defined( HAVE_NO_BUILTIN_MEMCPY ) */
 
 	return( 1 );
 
